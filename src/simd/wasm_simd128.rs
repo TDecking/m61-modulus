@@ -6,10 +6,10 @@ use core::arch::wasm64::*;
 use crate::definition::{M61, MODULUS, final_reduction};
 
 unsafe fn reduction_core(ptr: *const v128, mut len: usize, mut hi: v128) -> M61 {
-    let mlo = u64x2_splat(MODULUS as i64);
-    let mhi = u64x2_splat((MODULUS >> 6) as i64);
+    let mlo = u64x2_splat(MODULUS);
+    let mhi = u64x2_splat(MODULUS >> 6);
 
-    hi = _mm_add_epi64(_mm_and_si128(hi, mlo), _mm_srli_epi64::<61>(hi));
+    hi = u64x2_add(v128_and(hi, mlo), u64x2_shr(hi, 61));
 
     while len > 0 {
         len -= 1;

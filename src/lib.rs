@@ -60,7 +60,7 @@ cfg_if::cfg_if! {
         any(
             target_arch = "x86_64",
             target_arch = "aarch64",
-            all(target_family = "wasm", target_feature = "simd128"),
+            all(target_arch = "wasm32", target_feature = "simd128"),
         ),
     ))] {
         #[path = "./simd/mod.rs"]

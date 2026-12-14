@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets
+      - run: cargo clippy --all-targets --no-default-features
+
+  # Native tests: x86_64 (likely AVX2) and aarch64 (NEON).
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        features: ["", "--no-default-features"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test ${{ matrix.features }}
+      - run: cargo test --release ${{ matrix.features }}
+
+  # Static AVX2 path without runtime detection (most x86_64 runners have AVX2).
+  test-avx2-static:
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings -C target-feature=+avx2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --release
+
+  wasm:
+    runs-on: ubuntu-latest
+    env:
+      RUSTFLAGS: -D warnings -C target-feature=+simd128
+      CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      - run: cargo test --target wasm32-wasip1 --no-default-features
+
+  # Genuine no_std target (fallback implementation).
+  no-std:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+      - run: cargo build --no-default-features --target thumbv7em-none-eabihf
+
+  # Only test SIMD implementations for this crate.
+  # They are the only functions that benefit from Miri tests.
+  # SSE2 shares its definition with other platforms so restrict tests
+  # to x86_64.
+  miri:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: sse2
+            features: ""
+            args: "-- implementation::sse2::"
+          - name: avx2
+            features: "-C target-feature=+avx2"
+            args: "--lib -- implementation::avx2::"
+          - name: avx512
+            features: "-C target-feature=+avx512f,+avx512bw"
+            args: "--lib -- implementation::avx512::"
+    name: miri (${{ matrix.name }})
+    env:
+      RUSTFLAGS: -D warnings ${{ matrix.features }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri
+      - run: cargo miri test ${{ matrix.args }}

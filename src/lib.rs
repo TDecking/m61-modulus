@@ -49,19 +49,19 @@
 //! * Its difference of one to the next power of two makes calculations incredibly cheap.
 
 #![allow(unsafe_op_in_unsafe_fn)]
-#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(not(any(feature = "std", test)), no_std)]
 
 mod definition;
 
-cfg_if::cfg_if! {
-    if #[cfg(all(
+cfg_select! {
+    all(
         target_endian = "little",
         any(
             target_arch = "x86_64",
             target_arch = "aarch64",
             all(target_arch = "wasm32", target_feature = "simd128"),
         ),
-    ))] {
+    ) => {
         #[path = "./simd/mod.rs"]
         mod implementation;
 
@@ -72,7 +72,8 @@ cfg_if::cfg_if! {
         /// SIMD versions.
         #[cfg(test)]
         const MAX_LEN: usize = if cfg!(miri) { 100 } else { 500 };
-    } else {
+    }
+    _ => {
         #[path = "./fallback.rs"]
         mod implementation;
     }

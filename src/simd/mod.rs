@@ -27,8 +27,8 @@
 #[cfg(not(all(target_arch = "x86_64", target_feature = "avx2")))]
 mod two_lanes;
 
-cfg_if::cfg_if! {
-    if #[cfg(target_arch = "x86_64")] {
+cfg_select! {
+    target_arch = "x86_64" => {
         // 1. If the avx512bw target feature (which implies avx512f) is
         //    available by default, use the avx512 version directly.
         // 2. Otherwise, use the lookup version which chooses the
@@ -47,15 +47,18 @@ cfg_if::cfg_if! {
 
         #[cfg(not(target_feature = "avx512bw"))]
         pub(crate) use x86_lookup::*;
-    } else if #[cfg(target_arch = "aarch64")] {
+    }
+    target_arch = "aarch64" => {
         mod neon;
 
         pub(crate) use neon::*;
-    } else if #[cfg(target_arch = "wasm32")] {
+    }
+    target_arch = "wasm32" => {
         mod wasm_simd128;
 
         pub(crate) use wasm_simd128::*;
-    } else {
+    }
+    _ => {
         compile_error!("unknown architecture");
     }
 }

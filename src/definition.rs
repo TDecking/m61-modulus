@@ -9,9 +9,9 @@ use core::ops;
 /// digit sums base `2^61`.
 pub(crate) const MODULUS: u64 = (1 << 61) - 1;
 
-/// When calculating the reduction of an arbitary precision integer
-/// using a digit sum, the sum itself must be reduced aswell.
-/// This function performs this reduction, assuming that
+/// When calculating the reduction of an arbitrary precision integer
+/// using a digit sum, the sum itself must be reduced as well.
+/// This function performs this reduction, assuming that they
 /// are themselves partially reduced, meaning `x <= 2 * (2^61 - 1)`.
 #[inline(always)]
 pub(crate) fn final_reduction(mut x: u64) -> M61 {
@@ -26,7 +26,7 @@ pub(crate) fn final_reduction(mut x: u64) -> M61 {
     }
 }
 
-/// A 64-bit integer in which arithmetic is performed modulp `2^61 - 1`.
+/// A 64-bit integer in which arithmetic is performed modulo `2^61 - 1`.
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
 pub struct M61(pub(crate) u64);
@@ -90,7 +90,7 @@ macro_rules! make_trivial_from {
             fn from(value: $type) -> Self {
                 // rustc warns us against this seemingly useless comparison
                 // whenever the argument is an unsigned integer. The macro is also
-                // used on signed integer types, making the comparison neccessary.
+                // used on signed integer types, making the comparison necessary.
                 #[allow(unused_comparisons)]
                 if value < 0 {
                     Self((value as i64 + MODULUS as i64) as u64)

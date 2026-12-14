@@ -20,7 +20,7 @@ unsafe fn reduction_core(ptr: *const v128, mut len: usize, mut hi: v128) -> M61 
         hi = u64x2_add(lr, hr);
     }
 
-    // Last reduction step done using scalar operaions.
+    // Last reduction step done using scalar operations.
 
     let lo = u64x2_extract_lane::<0>(hi);
     let mut hi = u64x2_extract_lane::<1>(hi);

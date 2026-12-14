@@ -24,7 +24,7 @@ unsafe fn reduction_core(ptr: *const __m128i, mut len: usize, mut hi: __m128i) -
         hi = _mm_add_epi64(lr, hr);
     }
 
-    // Last reduction step done using scalar operaions.
+    // Last reduction step done using scalar operations.
 
     let lo = _mm_cvtsi128_si64x(hi) as u64;
     let mut hi = _mm_cvtsi128_si64x(_mm_shuffle_epi32::<0xee>(hi)) as u64;

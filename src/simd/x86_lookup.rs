@@ -31,7 +31,7 @@ mod detection {
 }
 
 /// Obtain information about the available target features by
-/// using the `cpuid` intruction. Used in no-std builds.
+/// using the `cpuid` instruction. Used in no-std builds.
 #[cfg(not(feature = "std"))]
 mod detection {
     #[cfg(target_arch = "x86")]
@@ -61,7 +61,7 @@ mod detection {
             // for SSE2, which in turn implies support for CPUID.
             unsafe {
                 // A precondition for AVX2 or AVX512 support is
-                // the presense of the XSAVE instruction _and_ its
+                // the presence of the XSAVE instruction _and_ its
                 // use by the operating system. The former can be checked
                 // by testing bit 26 of the ecx output of CPUID leaf 1, the
                 // latter by testing bit 27 of the same output.
@@ -101,7 +101,6 @@ mod detection {
         get_features() >= AVX2
     }
 
-    #[cfg(feature = "nightly")]
     #[inline(always)]
     pub(crate) fn has_avx512f() -> bool {
         get_features() >= AVX512
@@ -121,14 +120,14 @@ use core::sync::atomic::{AtomicPtr, Ordering};
 
 use crate::definition::M61;
 
-// These variables contain the function pointers to the impementations.
+// These variables contain the function pointers to the implementations.
 
 static FUNC8: AtomicPtr<()> = AtomicPtr::new(reduce_u8_init as *mut ());
 static FUNC16: AtomicPtr<()> = AtomicPtr::new(reduce_u16_init as *mut ());
 static FUNC32: AtomicPtr<()> = AtomicPtr::new(reduce_u32_init as *mut ());
 static FUNC64: AtomicPtr<()> = AtomicPtr::new(reduce_u64_init as *mut ());
 
-/// Writes the appropiate versions of the functions into the static variables.
+/// Writes the appropriate versions of the functions into the static variables.
 unsafe fn select() {
     #[cfg(not(target_feature = "avx2"))]
     {

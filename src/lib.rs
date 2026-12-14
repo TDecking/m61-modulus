@@ -47,9 +47,9 @@
 //! resort to simpler, but slower implementations involving arbitrary-precision
 //! arithmetic.
 //!
-//! Arithetic modulo the 61st Mersenne number is particulary suitable for this:
+//! Arithmetic modulo the 61st Mersenne number is particularly suitable for this:
 //! * It is a prime number, which means the results distribute well given random input.
-//! * Its difference of one to the next power of two makes calcuations incredibly cheap.
+//! * Its difference of one to the next power of two makes calculations incredibly cheap.
 
 #![allow(unsafe_op_in_unsafe_fn)]
 #![cfg_attr(feature = "nightly", feature(avx512_target_feature, stdsimd))]

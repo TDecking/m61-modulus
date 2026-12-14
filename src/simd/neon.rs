@@ -19,7 +19,7 @@ unsafe fn reduction_core(ptr: *const uint64x2_t, mut len: usize, mut hi: uint64x
         hi = vaddq_u64(lr, hr);
     }
 
-    // Last reduction step done using scalar operaions.
+    // Last reduction step done using scalar operations.
 
     let lo = vgetq_lane_u64::<0>(hi);
     let mut hi = vgetq_lane_u64::<1>(hi);

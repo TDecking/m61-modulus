@@ -17,7 +17,7 @@
 //! and evaluating the emerging polynomials using the normal version of
 //! Horner's method. The amount of splits may vary, the one shown above
 //! is suitable for instructions as provided by AVX2, which has four 64-bit lanes,
-//! while other architechtures only have two lanes, making a split into two
+//! while other architectures only have two lanes, making a split into two
 //! polynomials the obvious choice.
 //!
 //! Since the new polynomials are now evaluated at a different point compared to

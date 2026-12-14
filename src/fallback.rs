@@ -18,7 +18,7 @@
 //!   to evaluate a polynomial with coefficients `a_i` at point `b`,
 //!   with addition and multiplication being the modular variants.
 //!
-//! Putting these two algorithms toegther, we get an implementation
+//! Putting these two algorithms together, we get an implementation
 //! of Horner's method where each iteration is a digit sum of a
 //! 128-bit unsigned integer, where the low part is a base `b = 2^64` digit
 //! of the number `x` and the high part the accumulating variable.
@@ -30,15 +30,15 @@
 use crate::definition::{M61, MODULUS, final_reduction};
 
 pub(crate) fn reduce_u8(s: &[u8]) -> M61 {
-    let chuncks = s.chunks_exact(8);
+    let chunks = s.chunks_exact(8);
 
-    let rem = chuncks.remainder();
+    let rem = chunks.remainder();
     let mut hi = 0;
     for x in rem.iter().copied().rev() {
         hi = (hi << 8) | x as u64;
     }
 
-    for lo in chuncks.rev() {
+    for lo in chunks.rev() {
         let lo = u64::from_le_bytes([lo[0], lo[1], lo[2], lo[3], lo[4], lo[5], lo[6], lo[7]]);
         hi = (lo & MODULUS) + (lo >> 61) + ((hi & (MODULUS >> 3)) << 3) + (hi >> 58);
     }
@@ -47,15 +47,15 @@ pub(crate) fn reduce_u8(s: &[u8]) -> M61 {
 }
 
 pub(crate) fn reduce_u16(s: &[u16]) -> M61 {
-    let chuncks = s.chunks_exact(4);
+    let chunks = s.chunks_exact(4);
 
-    let rem = chuncks.remainder();
+    let rem = chunks.remainder();
     let mut hi = 0;
     for x in rem.iter().copied().rev() {
         hi = (hi << 16) | x as u64;
     }
 
-    for lo in chuncks.rev() {
+    for lo in chunks.rev() {
         let lo = (lo[0] as u64)
             | ((lo[1] as u64) << 16)
             | ((lo[2] as u64) << 32)
@@ -67,16 +67,16 @@ pub(crate) fn reduce_u16(s: &[u16]) -> M61 {
 }
 
 pub(crate) fn reduce_u32(s: &[u32]) -> M61 {
-    let chuncks = s.chunks_exact(2);
+    let chunks = s.chunks_exact(2);
 
-    let rem = chuncks.remainder();
+    let rem = chunks.remainder();
     let mut hi = if let Some(r) = rem.first() {
         *r as u64
     } else {
         0
     };
 
-    for lo in chuncks.rev() {
+    for lo in chunks.rev() {
         let lo = lo[0] as u64 | ((lo[1] as u64) << 32);
         hi = (lo & MODULUS) + (lo >> 61) + ((hi & (MODULUS >> 3)) << 3) + (hi >> 58);
     }

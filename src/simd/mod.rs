@@ -2,7 +2,7 @@
 //!
 //! Calculating the reduction modulo `2^61 - 1` can be
 //! accelerated using SIMD-instructions. The used algorithm
-//! is almost the same as described in [`crate::fallback`],
+//! is almost the same as described in the fallback module,
 //! with Horner's method being replaced by the generalized
 //! Horner's method by W. S. Dorn (see <https://doi.org/10.1147/rd.62.0239>).
 //!
@@ -22,6 +22,10 @@
 //!
 //! Since the new polynomials are now evaluated at a different point compared to
 //! the original algorithm, binary shifts and masking changes accordingly.
+
+// Not needed if SSE2 is never selected.
+#[cfg(not(all(target_arch = "x86_64", target_feature = "avx2")))]
+mod two_lanes;
 
 cfg_if::cfg_if! {
     if #[cfg(target_arch = "x86_64")] {

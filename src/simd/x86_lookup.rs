@@ -53,6 +53,16 @@ mod detection {
             return 0;
         }
 
+        // Miri does not support CPUID, so only rely on
+        // the features that are enabled at compile time.
+        if cfg!(miri) {
+            return if cfg!(target_feature = "avx2") {
+                AVX2
+            } else {
+                SSE2
+            };
+        }
+
         let content = CACHE.load(Ordering::Relaxed);
         if content == UNINIT {
             let mut content = SSE2;

@@ -55,7 +55,6 @@ mod definition;
 
 cfg_if::cfg_if! {
     if #[cfg(all(
-        not(miri),
         target_endian = "little",
         any(
             target_arch = "x86_64",
@@ -65,14 +64,19 @@ cfg_if::cfg_if! {
     ))] {
         #[path = "./simd/mod.rs"]
         mod implementation;
+
+        #[cfg(test)]
+        mod fallback;
+
+        /// Exclusive upper bound for the slice lengths in the tests of the
+        /// SIMD versions.
+        #[cfg(test)]
+        const MAX_LEN: usize = if cfg!(miri) { 100 } else { 500 };
     } else {
         #[path = "./fallback.rs"]
         mod implementation;
     }
 }
-
-#[cfg(all(test, not(miri)))]
-mod fallback;
 
 #[cfg(feature = "std")]
 mod parallelized;

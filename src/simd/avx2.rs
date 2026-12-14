@@ -10,9 +10,6 @@ unsafe fn reduction_core(ptr: *const __m256i, mut len: usize, mut hi: __m256i) -
     let mlo = _mm256_set1_epi64x(MODULUS as i64);
     let mhi = _mm256_set1_epi64x((MODULUS >> 12) as i64);
 
-    // Initial reduction of high elements.
-    hi = _mm256_add_epi64(_mm256_and_si256(hi, mlo), _mm256_srli_epi64::<61>(hi));
-
     while len > 0 {
         len -= 1;
 
@@ -157,6 +154,8 @@ pub unsafe fn reduce_u64(s: &[u64]) -> M61 {
 
 #[cfg(test)]
 mod tests {
+    use crate::MAX_LEN;
+
     use super::*;
 
     #[test]
@@ -165,7 +164,7 @@ mod tests {
             return;
         }
 
-        for len in 0..1000 {
+        for len in 0..MAX_LEN {
             let vec = vec![u8::MAX; len];
 
             let expected = crate::fallback::reduce_u8(&vec);
@@ -183,7 +182,7 @@ mod tests {
             return;
         }
 
-        for len in 0..1000 {
+        for len in 0..MAX_LEN {
             let vec = vec![u16::MAX; len];
 
             let expected = crate::fallback::reduce_u16(&vec);
@@ -201,7 +200,7 @@ mod tests {
             return;
         }
 
-        for len in 0..1000 {
+        for len in 0..MAX_LEN {
             let vec = vec![u32::MAX; len];
 
             let expected = crate::fallback::reduce_u32(&vec);
@@ -219,7 +218,7 @@ mod tests {
             return;
         }
 
-        for len in 0..1000 {
+        for len in 0..MAX_LEN {
             let vec = vec![u64::MAX; len];
 
             let expected = crate::fallback::reduce_u64(&vec);

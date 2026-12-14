@@ -79,9 +79,7 @@ The crate is published on crates.io. Only the maintainer publishes a release:
 2. Commit with the version as the summary line and all notable changes as a bullet list. These
    commit messages replace a changelog.
 3. Push the commit and wait until CI passes.
-4. Check that the AVX-512 tests ran on a CPU that supports them, not only under Miri. CI only
-   emulates such a CPU, in the `test-avx512-sde` job.
-5. Publish the crate and tag the commit:
+4. Publish the crate and tag the commit:
 
 ```sh
 cargo publish --dry-run
@@ -94,8 +92,8 @@ git push origin v<version>
 
 - Use the default `rustfmt` style. There is no `rustfmt.toml` or `clippy.toml`.
 - Clippy must not report any warnings.
-- The edition is 2024 and the minimum Rust version is 1.89, the first one with stable AVX-512
-  intrinsics.
+- The edition is 2024 and the minimum Rust version is 1.95, the first one with a stable
+  `cfg_select!` and stable AVX512 intrinsics.
 - Reduction functions are named `reduce_<type>`, the inner loop of a backend `reduction_core`.
 - Tests are named `<function>_max` for all-ones input and `<function>_correct` for comparisons
   with a reference.
@@ -230,8 +228,6 @@ cargo +nightly miri test --target i686-unknown-linux-gnu
 - `lint` checks formatting and runs Clippy with and without `std`.
 - `test` runs the tests natively on x86_64 and aarch64, in debug and release mode, with and without
   `std`.
-- `test-avx512-sde` runs the tests in Intel SDE, which emulates a CPU with AVX-512. It covers both
-  the runtime detection and a static AVX-512 build, with and without `std`.
 - `test-avx2-static` runs the tests of a static AVX2 build.
 - `wasm` runs the tests of the wasm32 SIMD backend in Wasmtime, without `std`.
 - `no-std` builds the fallback for `thumbv7em-none-eabihf`, a target without a standard library.
@@ -246,16 +242,17 @@ run its tests under Miri yourself.
 CI does not check the following, so do it yourself if a change affects it:
 
 - The documentation: `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`.
-- The minimum Rust version: `cargo +1.89 check`.
+- The minimum Rust version: `cargo +1.95 check`.
+- AVX-512 outside of Miri. The `test` job only runs these tests if its machine happens to support
+  AVX-512, and does not report whether it does.
 - 32-bit x86 and wasm64. The fallback is only tested as the reference for the SIMD backends.
 
 ## Security & Compliance
 
 - **Secrets:** The project needs none for building or testing. Never commit credentials such as a
   crates.io token.
-- **Dependencies:** `cfg-if` is the only regular dependency, `quickcheck` the only development
-  dependency. The goal is to have no regular dependencies at all. Once the minimum Rust version is
-  at least 1.95, replace `cfg-if` with the standard `cfg_select!` macro.
+- **Dependencies:** The crate has no regular dependencies, and it should stay that way. `quickcheck`
+  is the only development dependency.
 - **Unsafe code:** The SIMD backends use raw pointers and intrinsics. Every intrinsic's required
   CPU feature must be covered by both `#[target_feature]` and the detection that selects the
   backend. Passing tests do not prove this, because the test machine may support more than is

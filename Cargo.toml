@@ -26,4 +26,3 @@ quickcheck = { version = "1.0.3", default-features = false }
 [features]
 default = ["std"]
 std = []
-nightly = []

@@ -23,10 +23,10 @@ mod detection {
         std::arch::is_x86_feature_detected!("avx2")
     }
 
-    #[cfg(feature = "nightly")]
     #[inline(always)]
-    pub(crate) fn has_avx512f() -> bool {
+    pub(crate) fn has_avx512() -> bool {
         std::arch::is_x86_feature_detected!("avx512f")
+            && std::arch::is_x86_feature_detected!("avx512bw")
     }
 }
 
@@ -65,7 +65,7 @@ mod detection {
                 // use by the operating system. The former can be checked
                 // by testing bit 26 of the ecx output of CPUID leaf 1, the
                 // latter by testing bit 27 of the same output.
-                if cpuid(0x01, 0x0).ecx & (0b11 << 26) != 0 {
+                if cpuid(0x01, 0x0).ecx & (0b11 << 26) == 0b11 << 26 {
                     // Query the extended control register. It contains information
                     // about which registers are getting saved. If bit 1 is set then SSE
                     // registers are getting saved. Bit 2 indicates the same thing about
@@ -74,7 +74,8 @@ mod detection {
                     let xcr0 = _xgetbv(0);
 
                     // Query extended feature flags. Bit 5 indicates support
-                    // for AVX2, while bit 16 indicates support for AVX512F.
+                    // for AVX2, while bits 16 and 30 indicate support for
+                    // AVX512F and AVX512BW respectively.
                     let ebx = cpuid(0x07, 0x0).ebx;
 
                     // Check support for AVX2.
@@ -82,8 +83,9 @@ mod detection {
                         content = AVX2;
                     }
 
-                    // Check support for AVX512F.
-                    if xcr0 & 224 == 224 && ebx & (1 << 16) != 0 {
+                    // Check support for both AVX512F and AVX512BW.
+                    let avx512 = (1 << 16) | (1 << 30);
+                    if xcr0 & 224 == 224 && ebx & avx512 == avx512 {
                         content = AVX512;
                     }
                 };
@@ -102,15 +104,15 @@ mod detection {
     }
 
     #[inline(always)]
-    pub(crate) fn has_avx512f() -> bool {
+    pub(crate) fn has_avx512() -> bool {
         get_features() >= AVX512
     }
 }
 
 use detection::*;
 
+#[cfg(not(target_feature = "avx512bw"))]
 use super::avx2;
-#[cfg(feature = "nightly")]
 use super::avx512;
 #[cfg(not(target_feature = "avx2"))]
 use super::sse2;
@@ -137,6 +139,7 @@ unsafe fn select() {
         FUNC64.store(sse2::reduce_u64 as *mut (), Ordering::Relaxed);
     }
 
+    #[cfg(not(target_feature = "avx512bw"))]
     if has_avx2() {
         FUNC8.store(avx2::reduce_u8 as *mut (), Ordering::Relaxed);
         FUNC16.store(avx2::reduce_u16 as *mut (), Ordering::Relaxed);
@@ -144,8 +147,7 @@ unsafe fn select() {
         FUNC64.store(avx2::reduce_u64 as *mut (), Ordering::Relaxed);
     }
 
-    #[cfg(feature = "nightly")]
-    if has_avx512f() {
+    if has_avx512() {
         FUNC8.store(avx512::reduce_u8 as *mut (), Ordering::Relaxed);
         FUNC16.store(avx512::reduce_u16 as *mut (), Ordering::Relaxed);
         FUNC32.store(avx512::reduce_u32 as *mut (), Ordering::Relaxed);

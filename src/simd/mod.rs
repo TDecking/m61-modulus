@@ -25,41 +25,29 @@
 
 cfg_if::cfg_if! {
     if #[cfg(target_arch = "x86_64")] {
-        // 1. If nightly features are enabled, and the avx512f target feature
-        //    is available by default, use the avx512 version directly.
-        // 2. If the avx512 version can't be used directly, and the avx2
-        //    target feature is available by default, use the avx2 version directly.
-        // 3. Otherwise, use the lookup version which chooses the
+        // 1. If the avx512bw target feature (which implies avx512f) is
+        //    available by default, use the avx512 version directly.
+        // 2. Otherwise, use the lookup version which chooses the
         //    implementation at runtime.
 
         #[cfg(not(target_feature = "avx2"))]
         mod sse2;
-        #[cfg(not(target_feature = "avx512f"))]
+        #[cfg(not(target_feature = "avx512bw"))]
         mod avx2;
-        #[cfg(feature = "nightly")]
         mod avx512;
-        #[cfg(any(
-            all(not(feature = "nightly"), not(target_feature = "avx2")),
-            all(feature = "nightly", not(target_feature = "avx512f")),
-        ))]
+        #[cfg(not(target_feature = "avx512bw"))]
         mod x86_lookup;
 
-        #[cfg(all(feature = "nightly", target_feature = "avx512f"))]
+        #[cfg(target_feature = "avx512bw")]
         pub(crate) use avx512::*;
 
-        #[cfg(all(not(target_feature = "avx512f"), target_feature = "avx2"))]
-        pub(crate) use avx2::*;
-
-        #[cfg(any(
-            all(feature = "nightly", not(target_feature = "avx512f")),
-            all(not(feature = "nightly"), not(target_feature = "avx2")),
-        ))]
+        #[cfg(not(target_feature = "avx512bw"))]
         pub(crate) use x86_lookup::*;
     } else if #[cfg(target_arch = "aarch64")] {
         mod neon;
 
         pub(crate) use neon::*;
-    } else if #[cfg(any(target_family = "wasm"))] {
+    } else if #[cfg(target_arch = "wasm32")] {
         mod wasm_simd128;
 
         pub(crate) use wasm_simd128::*;

@@ -32,12 +32,9 @@
 //! The functions are `reduce_m61`, which is single-threaded, and `reduce_m61_parallelized`,
 //! which may spawn additional threads.
 //!
-//! This crate comes with two features:
-//! * `nightly`, which enables support for additional nightly-only ISA extensions
-//!   like AVX512. Disabled by default.
-//! * `std`, which provides access to the `reduce_m61_parallelized` function,
-//!   which requires the Rust standard library. If disabled, this crate will
-//!   also work on `no-std` targets. Enabled by default.
+//! This crate comes with the `std` feature, which provides access to
+//! the `reduce_m61_parallelized` function, which requires the Rust standard library.
+//! If disabled, this crate will also work on `no-std` targets. Enabled by default.
 //!
 //! ## Background
 //!
@@ -52,7 +49,6 @@
 //! * Its difference of one to the next power of two makes calculations incredibly cheap.
 
 #![allow(unsafe_op_in_unsafe_fn)]
-#![cfg_attr(feature = "nightly", feature(avx512_target_feature, stdsimd))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod definition;

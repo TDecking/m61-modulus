@@ -67,12 +67,12 @@ pub unsafe fn reduction_core(ptr: *const __m512i, mut len: usize, mut hi: __m512
     final_reduction(hi)
 }
 
-#[target_feature(enable = "avx512f")]
+#[target_feature(enable = "avx512f,avx512bw")]
 pub unsafe fn reduce_u8(s: &[u8]) -> M61 {
     let hi = if s.len() & 63 != 0 {
         let trailing_count = s.len() & 63;
         let ptr = s.as_ptr().add(s.len() - trailing_count);
-        _mm512_maskz_expandloadu_epi8((1 << trailing_count) - 1, ptr as *const i8)
+        _mm512_maskz_loadu_epi8((1 << trailing_count) - 1, ptr as *const i8)
     } else {
         _mm512_setzero_si512()
     };
@@ -80,12 +80,12 @@ pub unsafe fn reduce_u8(s: &[u8]) -> M61 {
     reduction_core(s.as_ptr() as *const __m512i, s.len() >> 6, hi)
 }
 
-#[target_feature(enable = "avx512f")]
+#[target_feature(enable = "avx512f,avx512bw")]
 pub unsafe fn reduce_u16(s: &[u16]) -> M61 {
     let hi = if s.len() & 31 != 0 {
         let trailing_count = s.len() & 31;
         let ptr = s.as_ptr().add(s.len() - trailing_count);
-        _mm512_maskz_expandloadu_epi16((1 << trailing_count) - 1, ptr as *const i16)
+        _mm512_maskz_loadu_epi16((1 << trailing_count) - 1, ptr as *const i16)
     } else {
         _mm512_setzero_si512()
     };
@@ -98,7 +98,7 @@ pub unsafe fn reduce_u32(s: &[u32]) -> M61 {
     let hi = if s.len() & 15 != 0 {
         let trailing_count = s.len() & 15;
         let ptr = s.as_ptr().add(s.len() - trailing_count);
-        _mm512_maskz_expandloadu_epi32((1 << trailing_count) - 1, ptr as *const i32)
+        _mm512_maskz_loadu_epi32((1 << trailing_count) - 1, ptr as *const i32)
     } else {
         _mm512_setzero_si512()
     };
@@ -111,7 +111,7 @@ pub unsafe fn reduce_u64(s: &[u64]) -> M61 {
     let hi = if s.len() & 7 != 0 {
         let trailing_count = s.len() & 7;
         let ptr = s.as_ptr().add(s.len() - trailing_count);
-        _mm512_maskz_expandloadu_epi64((1 << trailing_count) - 1, ptr as *const i64)
+        _mm512_maskz_loadu_epi64((1 << trailing_count) - 1, ptr as *const i64)
     } else {
         _mm512_setzero_si512()
     };
@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn reduce_u8_max() {
-        if !std::arch::is_x86_feature_detected!("avx512f") {
+        if !std::arch::is_x86_feature_detected!("avx512bw") {
             return;
         }
 
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn reduce_u16_max() {
-        if !std::arch::is_x86_feature_detected!("avx512f") {
+        if !std::arch::is_x86_feature_detected!("avx512bw") {
             return;
         }
 
@@ -197,7 +197,7 @@ mod tests {
 
     quickcheck::quickcheck! {
         fn reduce_u8_correct(slice: Vec<u8>) -> bool {
-            if !std::arch::is_x86_feature_detected!("avx512f") {
+            if !std::arch::is_x86_feature_detected!("avx512bw") {
                 return true;
             }
 
@@ -207,7 +207,7 @@ mod tests {
         }
 
         fn reduce_u16_correct(slice: Vec<u16>) -> bool {
-            if !std::arch::is_x86_feature_detected!("avx512f") {
+            if !std::arch::is_x86_feature_detected!("avx512bw") {
                 return true;
             }
 
